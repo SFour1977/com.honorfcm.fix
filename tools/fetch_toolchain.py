@@ -119,9 +119,29 @@ def download(item):
     return None
 
 
+def _fix_exec_bits(outdir):
+    """POSIX 上 zip 解压不还原权限、tar 的 data 过滤会清掉可执行位，
+    按文件头把 ELF 与 #! 脚本补回 0755（Windows 上是空操作）。"""
+    if os.name != "posix":
+        return
+    for root, _dirs, files in os.walk(outdir):
+        for fn in files:
+            p = os.path.join(root, fn)
+            if os.path.islink(p) or os.access(p, os.X_OK):
+                continue
+            try:
+                with open(p, "rb") as f:
+                    head = f.read(4)
+            except OSError:
+                continue
+            if head == b"\x7fELF" or head[:2] == b"#!":
+                os.chmod(p, 0o755)
+
+
 def extract(archive, outdir):
     if os.path.isdir(outdir) and os.listdir(outdir):
         print("[skip] extract %s" % os.path.basename(archive), flush=True)
+        _fix_exec_bits(outdir)
         return
     os.makedirs(outdir, exist_ok=True)
     if archive.endswith(".tar.gz"):
@@ -133,6 +153,7 @@ def extract(archive, outdir):
     else:
         with zipfile.ZipFile(archive) as z:
             z.extractall(outdir)
+    _fix_exec_bits(outdir)
     print("[ok  ] extract %s -> %s" % (os.path.basename(archive), outdir), flush=True)
 
 
