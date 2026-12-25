@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 只作用于系统框架（system_server）；MagicOS 的冻结 / 广播 / 闹钟策略都在这里 -->
+    <string-array name="xposed_scope">
+        <item>android</item>
+    </string-array>
+</resources>

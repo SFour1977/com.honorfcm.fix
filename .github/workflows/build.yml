@@ -1,0 +1,38 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch toolchain
+        run: python tools/fetch_toolchain.py
+
+      - name: Build unsigned APK
+        run: UNSIGNED=1 python tools/build.py --clean
+
+      - name: Show output
+        run: |
+          ls -l dist/
+          sha256sum dist/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: honor-fcmfix-lsp-unsigned
+          path: dist/*.apk
+          if-no-files-found: error

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- 只给 system_server 用（它持 SYSTEM_UID，签名级权限对它放行）；第三方 App 伪造不了切网请求 -->
+    <permission
+        android:name="com.honorfcm.fix.permission.NET_SWITCH"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.honorfcm.fix.permission.NET_SWITCH" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposedmodname"
+            android:value="@string/app_name" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="@string/module_desc" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="93" />
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
+
+        <activity
+            android:name="com.honorfcm.fix.MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name="com.honorfcm.fix.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- system_server 直接来拉配置；只读，不依赖广播发送方身份 -->
+        <provider
+            android:name="com.honorfcm.fix.ConfigProvider"
+            android:authorities="com.honorfcm.fix.config"
+            android:exported="true" />
+
+        <!-- 关键环节切网：system_server 没权限时广播过来，由本 App 用 root 执行 svc -->
+        <receiver
+            android:name="com.honorfcm.fix.NetSwitchReceiver"
+            android:exported="true"
+            android:permission="com.honorfcm.fix.permission.NET_SWITCH">
+            <intent-filter>
+                <action android:name="com.honorfcm.fix.action.NET_SWITCH_REQUEST" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

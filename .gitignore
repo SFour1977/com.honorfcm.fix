@@ -1,0 +1,9 @@
+build/
+dist/
+work/
+_toolchain/
+keystore/
+*.idsig
+local.properties
+.gradle/
+__pycache__/

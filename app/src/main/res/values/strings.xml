@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FCMFix 荣耀</string>
+    <string name="module_desc">修复 MagicOS 对 GMS/FCM 的冻结、断网与广播拦截（需要 LSPosed，作用域：系统框架）</string>
+</resources>

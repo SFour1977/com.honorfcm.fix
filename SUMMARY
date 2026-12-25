@@ -1,0 +1,1 @@
+修复国行荣耀 MagicOS 的 FCM 推送：阻止 PowerGenie 掐 GMS 唤醒/联网/保活与闹钟，内置链路看门狗与自动恢复。
